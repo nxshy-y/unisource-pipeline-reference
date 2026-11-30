@@ -2,9 +2,17 @@ from pathlib import Path
 import openpyxl
 import pandas as pd 
 
-workbook_path = Path(__file__).with_name("Mock-Data.xlsx")
 DATA_FILE = "../Data/Mock-Data-2.xlsx"
 
-# read the excel workbook 
-workbook = openpyxl.load_workbook(DATA_FILE)
+sheet_obj = pd.read_excel(DATA_FILE,sheet_name="Course_Sections_Raw",skiprows=[0,2])
 
+row =sheet_obj.max
+column =sheet_obj.max(axis=0)
+
+for i in range(1,sheet_obj.max_row+1): 
+    print("\n")
+    print("Row", i, "data :")
+    
+    for j in range(1,sheet_obj.max_column+1): 
+        cell_obj =sheet_obj.cell(row=i, column=j) 
+        print(cell_obj.value, end=" ")
