@@ -1,4 +1,43 @@
-#regex expression 
-regex_expr = r"^[a-z][A-Z]{3,5}_[0-9]{3,5}_[a-z][A-Z]{2}[0-9]{2}_$"
+import re 
+from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials 
+from googleapiclient.discovery import build
+import os 
+from dotenv import load_dotenv
 
-#
+class Syllabus: 
+    
+    def __init__(self): 
+        pass 
+    
+    def drive_connection(self): 
+        SCOPES = ["https://www.googleapis.com/auth/drive"]
+        KEY_PATH = "./service-account.json"
+        creds = service_account.Credentials.from_service_account_file(KEY_PATH, scopes=SCOPES)
+        DRIVE = build("drive", "v3", credentials=creds)
+        
+        #returns the unisource folder 
+        UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER_ID")
+        files = DRIVE.files().list(
+        q=f"'{UPLOAD_FOLDER}' in parents and trashed = false"
+        ).execute().get('files', [])
+        
+        return files 
+    
+    def regex_check(self,files): 
+        
+        #regex expression
+        filename_pattern = re.compile ( r"\A(?P<dept>[A-Za-z]{3,5})[-_]?(?P<Course>\d{3,5})[-_](?P<term>FA|SPR|SU|WIN)(?P<year>\d{2})[-_](?P<First_name>[A-Za-z]+)([-_](?P<Last_name>[a-zA-Z]))?\.(?P<text>pdf)\Z" ) 
+        
+        #recursively go through each file and compare 
+        
+        
+        
+        
+        
+
+
+
+
+
+
