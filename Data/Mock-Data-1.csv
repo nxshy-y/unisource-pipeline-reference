@@ -1,0 +1,27 @@
+course_sections,course_registration_number (CRN),course_subject_code,course_number,course_name,season,faculty_number,faculty_first_name,faculty_last_name,date_of_birth
+1,10101,CSE,101,Introduction to Programming,Fall,1001,Sarah,Mitchell,1980-04-12
+2	10102	 cse 	101	Introduction to Programming: Lab, Lab	fall 	1002	  James 	Anderson	09/23/1975
+3,N/A,CSE,201,Data Structures,Spring,1003,Emily,Carter,1987-01-15
+4,30101,CSE,301,Database Systems, Design & SQL,FALL,1004,Michael,Brooks,not-a-date
+5,35001,CSE,350,Software Engineering,Spring,,Olivia,Bennett,1985-06-19
+6,11001,MATH,121,Calculus I ,spring,1006,Daniel,Foster,1982-03-14
+7,11002,MATH,205,Linear Algebra,Spring,1007,Rachel,Adams,1978-07-21
+8,12001,BIO,110,General Biology,Fall,1008,Thomas,Reed,1985-11-09
+9,12002,BIO,220,Genetics,Spring,1009,Amanda,Scott,1983-05-17
+10,13001,CHEM,101,General Chemistry I,Fall,1010,David,Turner,1976-02-28
+11,13002,CHEM,221,Organic Chemistry � Lab,Spring,1011,Jessica,Morgan,1988-09-12
+12,14001,PHYS,111,Classical Mechanics,Fall,1012,Robert,Hayes,1981-06-03
+13,14002,PHYS,202,Electricity and Magnetism,Spring,1013,Lauren,Price,1979-12-19
+14,15001,ENGL,101,Introduction to Literature,Winter ,1014,Kevin,Bailey,1986-04-25
+15,15002,ENGL,210,Creative Writing,Spring,1015,Nicole,Perry,1984-08-11
+16,16001,HIST,101,World History,Fall,1016,Brian,Cooper,1977-01-30
+17,16002,HIST,215,American History,Spring,1017,Megan,Kelly,1989-10-07
+18,17001,ECON,101,Principles of Microeconomics,Fall,1018,Steven,Ward,1980-07-16
+19,17002,ECON,102,Macroeconomics,Spring,1019,Olivia,Brooks,1987-03-22
+20,18001,PSYC,101,Introduction to Psychology,Fall,1020,Ethan,Ross,1982-11-13
+21,18002,PSYC,220,Cognitive Psychology,Spring,1021,Sophia,Bell,1990-02-05
+22,19001,POLS,101,Introduction to Political Science,Fall,1022,Marcus,Gray,1975-06-18
+23,19002,POLS,210,Comparative Politics,Spring,1023,Hannah,Wood,1986-12-02
+24,20001,ART,101,Art History,Fall,1024,Gabriel,Flores,1983-09-27
+25,20002,MUS,110,Music Theory,Spring,1025,Isabella,Rivera,1988-01-14
+14,15001,ENGL,101,Introduction to Literature,Winter,1014,Kevin,Bailey,1986-04-25
