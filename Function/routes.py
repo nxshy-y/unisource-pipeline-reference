@@ -26,7 +26,8 @@ def delete_syllabus(id):
     curr.execute("DELETE FROM syllabus WHERE pk_id= %s",(id))
     conn.commit() 
     
-    return {"message":"Delete Syallbus {id}"}, 200
+    return {"message":"Delete Syallbus {id}"}, 200 
+
     
     
     
