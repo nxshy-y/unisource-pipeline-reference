@@ -1,18 +1,21 @@
 from pathlib import Path 
 import openpyxl
-import pandas as pd 
+import re 
+import os 
 
-DATA_FILE = "../Data/Mock-Data-2.xlsx"
 
-sheet_obj = pd.read_excel(DATA_FILE,sheet_name="Course_Sections_Raw",skiprows=[0,2])
+#set current working directory 
+os.chdir(os.path.dirname(os.path.realpath(__file__)))
 
-row =sheet_obj.max
-column =sheet_obj.max(axis=0)
+wb = openpyxl.load_workbook('Mock-Data-2.xlsx')
+ws = wb['Course_Sections_Raw']
 
-for i in range(1,sheet_obj.max_row+1): 
-    print("\n")
-    print("Row", i, "data :")
-    
-    for j in range(1,sheet_obj.max_column+1): 
-        cell_obj =sheet_obj.cell(row=i, column=j) 
-        print(cell_obj.value, end=" ")
+ws.delete_rows(3)
+
+course_cols = ["course_sections","course_registration","course_subject_code","course_number","course_name","season"]
+faculty_cols = ["faculty_number", "faculty_first_name", "favulty_last_name","date_of_birth"] 
+section_cols = ["section_number"]
+
+
+
+
