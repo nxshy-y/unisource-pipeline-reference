@@ -1,32 +1,74 @@
 from pathlib import Path 
-import openpyxl
-import re 
-import os 
+from openpyxl import Workbook, load_workbook
+from ordered_set import OrderedSet
 
+# TO DO:
+# Create a new excel file workbook
+# Start writing each row value, if null or none value detected erase row
+# check fo duplicate if (id) ++ id, delete row 
+# enforce value checks as you iterate 
 
-
-
-course_cols = ["course_sections","course_registration","course_subject_code","course_number","course_name","season"]
-faculty_cols = ["faculty_number", "faculty_first_name", "favulty_last_name","date_of_birth"] 
-section_cols = ["section_number"]
+#flatten out multi-dimensional arrays and then use any to check for an instance of a value
 
 def process_excel(): 
-    #set current working directory 
-    os.chdir(os.path.dirname(os.path.realpath(__file__)))
-
-    wb = openpyxl.load_workbook('Mock-Data-2.xlsx')
+    PATH = '../Data/Mock-Data-2.xlsx'
+    wb = load_workbook(PATH)
     ws = wb['Course_Sections_Raw']
 
-    ws.delete_rows(3)
-    
-    remove_rows = []
-    
-    for row in ws.iter_rows(min_row=1, values_only=True): 
-        for value in row: 
+    # row numbers shift 
+    ws.delete_rows(1,amount=2)
             
-            #empty/ Nan/ None values 
-            if value == " "| "TBD": 
-                remove_rows.append(row)
+    for row,dim in ws.row_dimensions.items():
+        if dim.hidden == True:
+            #change to false
+            dim.hidden = False
+            
+    #handle duplicate records
+    unique_rows = OrderedSet()
+
+
+    for row in ws.iter_rows(values_only=True):
+        for cell in row:
+            if isinstance(cell,str):
+                
+                cell = cell.strip()
+        unique_rows.add(row) 
+        
+     
+    # delete all rows   
+    ws.delete_rows(1, ws.max_row)
+    
+    for row in unique_rows:
+        ws.append(row)
+        
+    
+        
+    
+    
+    #needs [] otherwise this list compreghension is a expression
+    # print([cell.value for cell in ws[hidden_rows[0]]])
+    
+    
+    
+
+    
+    
+    
+
+  
+    
+
+    
+        
+process_excel()            
+            
+            
+            
+                
+
+           
+            
+            
             
             
         
