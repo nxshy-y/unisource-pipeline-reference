@@ -28,20 +28,21 @@ def process_excel():
 
     #main issue .strip isn't modifying the row 
     
-    for row in ws.iter_rows(values_only=True):
-        
+    for row in ws.iter_rows(values_only=True):      
         cleaned_row = tuple( cell.strip() if isinstance(cell,str) else cell for cell in row)
         #when u define value true in rows, it returns values as a tuple, need to define it as celll.value so it is reeturned with mutable values
-        
+        # strip is used for trailing and beginning white spaces    
         unique_rows.add(cleaned_row) 
-        
-     
+    
+    #handling uneven capitals   
     # delete all rows   
     ws.delete_rows(1, ws.max_row)
     
     for row in unique_rows:
         ws.append(row)
-        
+    
+    # for row in ws.iter_rows(values_only=True):
+    #     print(row)
     
         
     
