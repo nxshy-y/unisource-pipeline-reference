@@ -26,13 +26,14 @@ def process_excel():
     #handle duplicate records
     unique_rows = OrderedSet()
 
-
+    #main issue .strip isn't modifying the row 
+    
     for row in ws.iter_rows(values_only=True):
-        for cell in row:
-            if isinstance(cell,str):
-                
-                cell = cell.strip()
-        unique_rows.add(row) 
+        
+        cleaned_row = tuple( cell.strip() if isinstance(cell,str) else cell for cell in row)
+        #when u define value true in rows, it returns values as a tuple, need to define it as celll.value so it is reeturned with mutable values
+        
+        unique_rows.add(cleaned_row) 
         
      
     # delete all rows   
