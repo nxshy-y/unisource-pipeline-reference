@@ -1,13 +1,8 @@
-from pathlib import Path 
 from openpyxl import Workbook, load_workbook
 from ordered_set import OrderedSet
+import re 
 
-# TO DO:
-# Create a new excel file workbook
-# Start writing each row value, if null or none value detected erase row
-# check fo duplicate if (id) ++ id, delete row 
-# enforce value checks as you iterate 
-
+#deleting is slow and expensive
 #needs [] otherwise this list compreghension is a expression
 # print([cell.value for cell in ws[hidden_rows[0]]])
 #flatten out multi-dimensional arrays and then use any to check for an instance of a value
@@ -16,6 +11,9 @@ def process_excel():
     PATH = '../Data/Mock-Data-2.xlsx'
     wb = load_workbook(PATH)
     ws = wb['Course_Sections_Raw']
+    
+    faulty_records = []
+    faulty_express = re.compile(r"(?i:TBD|unknown)")
 
     # row numbers shift 
     ws.delete_rows(1,amount=3)
@@ -35,7 +33,9 @@ def process_excel():
         #when u define value true in rows, it returns values as a tuple, need to define it as celll.value so it is reeturned with mutable values
         # strip is used for trailing and beginning white spaces    
         unique_rows.add(cleaned_row) 
-    
+        
+        #if any row contains this value compare to regex
+        
     #handling uneven capitals   
     # delete all rows   
     ws.delete_rows(1, ws.max_row)
@@ -60,8 +60,31 @@ def process_excel():
     for new_value, old_value in zip(temp_list, ws["F"]):
         old_value.value = new_value
         
-
- 
+    #removing broken types 
+    delete_row_num = []
+    for row_num,row in enumerate(ws.iter_rows(values_only=True), start=1):
+        for cell in row:
+            # for iterables without the bracket it would iterate through 
+            re_string = " ".join( [str(cell) if not isinstance(cell,str) else cell ])
+            # not cell can take account for 0, False or empty strings
+            if re.search(faulty_express,re_string) or cell is None:
+                faulty_records.append(row)
+                delete_row_num.append(row_num)
+                print(row_num)
+    
+   
+    
+    
+                
+            
+            
+        
+        
+  
+    
+    
+    
+    
     
         
     
