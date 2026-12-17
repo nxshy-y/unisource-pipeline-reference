@@ -2,6 +2,7 @@ from openpyxl import Workbook, load_workbook
 from ordered_set import OrderedSet
 import re 
 
+# TODO: save and write into a new file
 #deleting is slow and expensive
 #needs [] otherwise this list compreghension is a expression
 # print([cell.value for cell in ws[hidden_rows[0]]])
@@ -61,16 +62,30 @@ def process_excel():
         old_value.value = new_value
         
     #removing broken types 
-    delete_row_num = []
-    for row_num,row in enumerate(ws.iter_rows(values_only=True), start=1):
+    for row in ws.iter_rows():
         for cell in row:
             # for iterables without the bracket it would iterate through 
             re_string = " ".join( [str(cell) if not isinstance(cell,str) else cell ])
             # not cell can take account for 0, False or empty strings
             if re.search(faulty_express,re_string) or cell is None:
                 faulty_records.append(row)
-                delete_row_num.append(row_num)
-                print(row_num)
+             
+            #cell.column returns the column as an int   
+            if cell.column in [1,2,4]:
+                cell.value = int(cell.value) if isinstance(cell.value,str) else cell
+            else:
+                #evaluates conditions left to right
+                if isinstance(cell.value,str) and ',' in cell.value :
+                    # removing commas
+                    cell.value = cell.value.replace(',', '')
+                
+            
+    # reference: another way to access the object
+    # shallow copy:an outer object that can still change the original one
+    # deep copu: a new object    
+    
+    
+
     
    
     
