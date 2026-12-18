@@ -1,4 +1,4 @@
-from openpyxl import Workbook, load_workbook
+from openpyxl import load_workbook
 from ordered_set import OrderedSet
 import re 
 
@@ -15,6 +15,8 @@ def process_excel():
     
     faulty_records = []
     faulty_express = re.compile(r"(?i:TBD|unknown)")
+    # TODO: Change rehex to ensure date is in a valid range
+    date_temp = re.compile(r"(?P<Month>\d{2})[_\\](?P<Day>\d{2})[_\\](?P<Year>\d{4})")
 
     # row numbers shift 
     ws.delete_rows(1,amount=3)
@@ -72,12 +74,28 @@ def process_excel():
              
             #cell.column returns the column as an int   
             if cell.column in [1,2,4]:
-                cell.value = int(cell.value) if isinstance(cell.value,str) else cell
+                if isinstance(cell.value,str): cell.value = int(cell.value) 
             else:
                 #evaluates conditions left to right
                 if isinstance(cell.value,str) and ',' in cell.value :
                     # removing commas
                     cell.value = cell.value.replace(',', '')
+            #use walrus operator to assign a variable in an expression
+            #variable in a condition or loop are accessible even outside of it
+            if not cell.is_date and (match := re.fullmatch(date_temp, str(cell.value))) :
+                #use format to enforce
+                date_format = "{year:}-{month:}-{day:}"
+                cell.value = date_format.format(year = match.group("year"), month = match.group("month"), day = match.group("day"))
+            else:
+                faulty_records.append(row)
+        
+    
+    for row in faulty_records:
+        print(row)
+        
+                
+                
+                
                 
             
     # reference: another way to access the object

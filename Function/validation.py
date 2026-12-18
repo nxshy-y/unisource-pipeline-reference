@@ -27,7 +27,7 @@ class Syllabus:
     def regex_check(self,files): 
         
         #regex expression
-        filename_pattern = re.compile ( r"\A(?P<dept>[A-Za-z]{3,5})[-_]?(?P<Course>\d{3,5})[-_](?P<term>FA|SPR|SU|WIN)(?P<year>\d{2})[-_](?P<First_name>[A-Za-z]+)([-_](?P<Last_name>[a-zA-Z]))?\.(?P<text>pdf)\Z" ) 
+        filename_pattern = re.compile ( r"\A(?P<dept>[A-Za-z]{3,5})[-_]?(?P<Course>\d{3,5})[-_](?P<term>FA|SPR|SU|WIN)(?P<year>\d{2})[-_](?P<First_name>[A-Za-z]+)([-_](?P<Last_name>[a-zA-Z]+))?\.(?P<text>pdf)\Z" ) 
         
         #recursively go through each file and compare 
         
