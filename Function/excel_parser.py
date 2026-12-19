@@ -16,6 +16,8 @@ DATE_TEMP = re.compile(
 )
 
 
+
+
 # -------------------------------
 # Workbook Preparation
 # -------------------------------
@@ -90,25 +92,22 @@ def clean_data_types(ws, faulty_records):
 
         for cell in row:
 
-            # Check for faulty records
+            # Check for empty cells
             if cell.value is None:
-                faulty_records.append(row)
+                faulty_records(cell, ws, faulty_records)
                 continue
-
-            if isinstance(cell.value, str):
-
-                if FAULTY_EXPRESS.search(cell.value):
-                    faulty_records.append(row)
-                    continue
+            #check for TBD and Unknown 
+            if isinstance(cell.value, str) and FAULTY_EXPRESS.search(cell.value):
+                faulty_records(cell, ws, faulty_records)
+                continue
 
             # Integer conversion
             if cell.column in [1, 2, 4]:
-
                 if isinstance(cell.value, str):
                     try:
                         cell.value = int(cell.value)
                     except ValueError:
-                        faulty_records.append(row)
+                        faulty_records(cell, ws, faulty_records)
 
             # Remove commas
             elif isinstance(cell.value, str) and ',' in cell.value:
@@ -123,9 +122,7 @@ def clean_data_types(ws, faulty_records):
 
 def validate_dates(ws, faulty_records):
 
-    for row in ws.iter_rows():
-
-        for cell in row:
+    for cell in ws["J"]:
 
             if cell.is_date:
                 continue
@@ -137,11 +134,22 @@ def validate_dates(ws, faulty_records):
                 pass
 
             else:
-                faulty_records.append(row)
+                faulty_records(cell, ws, faulty_records)
 
     return faulty_records
 
+# -------------------------------
+# Storing Invalid Records
+# -------------------------------
 
+def faulty_records(cell_obj, ws , faulty_records):
+    
+    #confirm entry does not exist already
+    key = (cell_obj.row, cell_obj.column)
+    
+    if key not in faulty_records:
+        faulty_records[key] = tuple(cell.value for cell in ws[cell_obj.row])
+    
 # -------------------------------
 # Main Processing Function
 # -------------------------------
@@ -150,8 +158,8 @@ def process_excel():
 
     wb, ws = load_excel(PATH)
 
-    faulty_records = []
-
+    faulty_records = {}
+    
     prepare_worksheet(ws)
 
     remove_duplicates(ws)
