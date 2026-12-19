@@ -16,7 +16,7 @@ def process_excel():
     faulty_records = []
     faulty_express = re.compile(r"(?i:TBD|unknown)")
     # TODO: Change rehex to ensure date is in a valid range
-    date_temp = re.compile(r"(?P<Month>\d{2})[_\\](?P<Day>\d{2})[_\\](?P<Year>\d{4})")
+    date_temp = re.compile(r"(?P<Month>\d[2-9]|1[0-2]?)[_\\](?P<Day>\d[0-3][0-9])[_\\](?P<Year>\d{4})")
 
     # row numbers shift 
     ws.delete_rows(1,amount=3)
