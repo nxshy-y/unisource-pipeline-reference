@@ -10,13 +10,14 @@ import re
 
 def process_excel(): 
     PATH = '../Data/Mock-Data-2.xlsx'
-    wb = load_workbook(PATH)
+    # ensures we are not reading in the formulas
+    wb = load_workbook(PATH, data_only=True)
     ws = wb['Course_Sections_Raw']
     
     faulty_records = []
     faulty_express = re.compile(r"(?i:TBD|unknown)")
-    # TODO: Change rehex to ensure date is in a valid range
-    date_temp = re.compile(r"(?P<Month>\d[2-9]|1[0-2]?)[_\\](?P<Day>\d[0-3][0-9])[_\\](?P<Year>\d{4})")
+    # TODO: Change rehex to ensure date is in a valid range 
+    date_temp = re.compile(r"(?P<Month>\d[2-9]|1[0-2]?)[_\\](?P<Day>\d[0-3][0-9])[_\\](?P<Year>\d )")
 
     # row numbers shift 
     ws.delete_rows(1,amount=3)
