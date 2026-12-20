@@ -1,3 +1,12 @@
+"""_summary_
+Struggles: I struggled to think of th ebigger pictures and understanding how to connect the smaller functionality into a fully integrated piece
+Success: I was able to successfully test, validating individual pieces of functionality
+
+Returns:
+    _type_: A cleaned worksheet that removed faulty records of invalid dates, missing information and incorrect types
+    
+    Description: It validates one row at a time, check each cell value, if one cell_value is incorrect the entire row is faulty
+"""
 
 from openpyxl import load_workbook, Workbook
 from datetime import datetime
@@ -74,10 +83,12 @@ def remove_duplicates(clean_ws, old_ws, faulty_records):
             # Check for empty cells
             if cell.value is None:
                 valid_row = False
+                break
 
             # Check for TBD and Unknown
             elif isinstance(cell.value, str) and FAULTY_EXPRESS.search(cell.value):
                 valid_row = False
+                break
 
             # Integer validation: course_number
             elif cell.column == 2 or cell.column == 4:
@@ -88,6 +99,7 @@ def remove_duplicates(clean_ws, old_ws, faulty_records):
                     )
                 except (ValueError, TypeError):
                     valid_row = False
+                    break
 
             # Date validation: date_of_birth
             elif cell.column == 10:
@@ -104,9 +116,9 @@ def remove_duplicates(clean_ws, old_ws, faulty_records):
                         except ValueError:
                             continue
                        
-                    else:  
-                        print(cell.value) 
+                    else:   
                         valid_row = False
+                        break
                 else:
                     cleaned_row[cell.column - 1] = cell.value.strftime("%Y-%m-%d")
                         
@@ -117,10 +129,11 @@ def remove_duplicates(clean_ws, old_ws, faulty_records):
         if valid_row:
             if any(
                 #check crn of cleaned row and search through each clean row crn of new file
-                cleaned_row[0] == clean_row[0]
+                cleaned_row[1] == clean_row[1]
                 for clean_row in clean_ws.iter_rows(values_only=True)
             ):
                 valid_row = False
+                break
 
         # Append valid rows or store faulty rows
         if valid_row:
