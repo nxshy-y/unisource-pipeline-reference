@@ -19,13 +19,25 @@ DATE_TEMP = ["%m/%d/%Y","%d/%m/%Y", "%Y-%m-%d"]
 # -------------------------------
 
 def load_excel(path):
-    wb = load_workbook(path, data_only=True)
-    ws = wb['Course_Sections_Raw']
+    old_wb = load_workbook(path, data_only=True)
+    old_ws = old_wb['Course_Sections_Raw']
 
     clean_wb = Workbook()
     clean_ws = clean_wb.active
+    
+    clean_ws.append([
+    "course_registration_number",
+    "course_subject_code",
+    "course_number",
+    "course_name",
+    "season",
+    "faculty_number",
+    "faculty_first_name",
+    "faculty_last_name",
+    "date_of_birth"
+    ])
 
-    return clean_wb, clean_ws, ws
+    return clean_wb, clean_ws, old_ws
 
 
 def prepare_worksheet(ws):
@@ -44,9 +56,9 @@ def prepare_worksheet(ws):
 # Duplicate Handling and Removal of Incorrect Cells
 # -------------------------------
 
-def remove_duplicates(clean_ws, ws, faulty_records):
+def remove_duplicates(clean_ws, old_ws, faulty_records):
 
-    for row in ws.iter_rows():
+    for row in old_ws.iter_rows():
 
         cleaned_row = [
             #remove trailing or leading white space
@@ -82,7 +94,7 @@ def remove_duplicates(clean_ws, ws, faulty_records):
                 
                 #cell is not date object check for following format
                 if not cell.is_date:
-                    print(cell.value)
+
                     for date_string in DATE_TEMP:
                         try:
                             date = datetime.strptime(str(cell.value), date_string)
@@ -95,7 +107,8 @@ def remove_duplicates(clean_ws, ws, faulty_records):
                     else:  
                         print(cell.value) 
                         valid_row = False
-
+                else:
+                    cleaned_row[cell.column - 1] = cell.value.strftime("%Y-%m-%d")
                         
 
 
@@ -114,7 +127,7 @@ def remove_duplicates(clean_ws, ws, faulty_records):
             clean_ws.append(cleaned_row)
 
         else:
-            invalidation(row[0], ws, faulty_records)
+            invalidation(row[0], old_ws, faulty_records)
 
     return clean_ws
 
@@ -129,7 +142,7 @@ def standardize_capitalization(clean_ws):
         if isinstance(cell.value, str):
             cell.value = cell.value.upper()
 
-    for cell in clean_ws["G"] and clean_ws["H"]:
+    for cell in clean_ws["G"] or clean_ws["H"]:
         if isinstance(cell.value, str):
             cell.value = cell.value.capitalize()
 
@@ -141,14 +154,14 @@ def standardize_capitalization(clean_ws):
 # Storing Invalid Records
 # -------------------------------
 
-def invalidation(cell_obj, ws, faulty_records):
+def invalidation(cell_obj, old_ws, faulty_records):
 
     # Confirm entry does not exist already
     key = (cell_obj.row, cell_obj.column)
 
     if key not in faulty_records:
         faulty_records[key] = tuple(
-            cell.value for cell in ws[cell_obj.row]
+            cell.value for cell in old_ws[cell_obj.row]
         )
 
 
@@ -158,21 +171,25 @@ def invalidation(cell_obj, ws, faulty_records):
 
 def process_excel():
 
-    clean_wb, clean_ws, ws = load_excel(PATH)
+    clean_wb, clean_ws, old_ws = load_excel(PATH)
 
     faulty_records = {}
 
-    prepare_worksheet(ws)
+    prepare_worksheet(old_ws)
 
-    remove_duplicates(clean_ws, ws, faulty_records)
+    remove_duplicates(clean_ws, old_ws, faulty_records)
 
     standardize_capitalization(clean_ws)
 
     
-    for row in faulty_records:
-        print(row, faulty_records[row])
+    # for row in faulty_records:
+    #     print(row, faulty_records[row])
 
     clean_wb.save('../Data/Cleaned_Data.xlsx')
+    
+    for row in clean_ws.iter_rows(values_only=True):
+        print(row)
+    
 
     return clean_wb
 
