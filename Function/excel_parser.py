@@ -1,6 +1,6 @@
 
-from openpyxl import load_workbook
-from ordered_set import OrderedSet
+from openpyxl import load_workbook, Workbook
+from datetime import datetime
 import re
 
 # -------------------------------
@@ -23,7 +23,9 @@ DATE_TEMP = re.compile(
 def load_excel(path):
     wb = load_workbook(path, data_only=True)
     ws = wb['Course_Sections_Raw']
-    return wb, ws
+    clean_wb = Workbook()
+    clean_ws = clean_wb.active
+    return clean_ws, ws
 
 
 def prepare_worksheet(ws):
@@ -39,30 +41,37 @@ def prepare_worksheet(ws):
 
 
 # -------------------------------
-# Duplicate Handling
+# Duplicate Handling and Removal of Incorrect cells
 # -------------------------------
 
-def remove_duplicates(ws):
+def clean_ws(clean_ws, ws, faulty_records):
 
-    unique_rows = OrderedSet()
-    replaced = [',','.']
-    
     for row in ws.iter_rows(values_only=True):
 
         cleaned_row = tuple(
-            #can chain methods
-            cell.strip().replace(replaced, '') if isinstance(cell, str) else cell
+            cell.strip().replace(',', '').replace('.', '') if isinstance(cell, str) else cell
             for cell in row
         )
 
-        unique_rows.add(cleaned_row)
+        valid_row = True
 
-    ws.delete_rows(1, ws.max_row)
+        for cell in row:
 
-    for row in unique_rows:
-        ws.append(row)
+            # Check for empty cells
+            if cell is None:
+                invalidation(cell, ws, faulty_records)
+                valid_row = False
 
-    return ws
+            # Check for TBD and Unknown
+            elif isinstance(cell, str) and FAULTY_EXPRESS.search(cell):
+                invalidation(cell, ws, faulty_records)
+                valid_row = False
+
+        if valid_row:
+            if not any(cleaned_row[1] == clean_row[1] for clean_row in clean_ws.iter_rows(values_only=True)):
+                clean_ws.append(cleaned_row)
+
+    return clean_ws
 
 
 # -------------------------------
@@ -92,16 +101,6 @@ def clean_data_types(ws, faulty_records):
 
         for cell in row:
 
-            # Check for empty cells
-            if cell.value is None:
-                invalidation(cell, ws, faulty_records)
-                continue
-
-            # Check for TBD and Unknown
-            if isinstance(cell.value, str) and FAULTY_EXPRESS.search(cell.value):
-                invalidation(cell, ws, faulty_records)
-                continue
-
             # Integer conversion
             if cell.column in [1, 2, 4]:
                 if isinstance(cell.value, str):
@@ -126,11 +125,8 @@ def validate_dates(ws, faulty_records):
 
     for cell in ws["J"]:
 
-        if cell.value is None:
-            invalidation(cell, ws, faulty_records)
-            continue
-
         if cell.is_date:
+            
             continue
 
         match = re.fullmatch(DATE_TEMP, str(cell.value))
@@ -166,11 +162,11 @@ def invalidation(cell_obj, ws, faulty_records):
 
 def process_excel():
 
-    wb, ws = load_excel(PATH)
+    clean_ws, ws = load_excel(PATH)
 
     faulty_records = {}
 
-    prepare_worksheet(ws)
+    prepare_worksheet(ws,clean_ws)
 
     remove_duplicates(ws)
 
