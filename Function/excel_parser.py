@@ -11,9 +11,7 @@ PATH = '../Data/Mock-Data-2.xlsx'
 
 FAULTY_EXPRESS = re.compile(r"(?i:TBD|unknown)")
 
-DATE_TEMP = re.compile(
-    r"(?P<Month>...)"  # Your date expression
-)
+DATE_TEMP = ["%m/%d/%y","%d/%m/%y", "%y-%m-%d"]
 
 
 # -------------------------------
@@ -23,9 +21,11 @@ DATE_TEMP = re.compile(
 def load_excel(path):
     wb = load_workbook(path, data_only=True)
     ws = wb['Course_Sections_Raw']
+
     clean_wb = Workbook()
     clean_ws = clean_wb.active
-    return clean_ws, ws
+
+    return clean_wb, clean_ws, ws
 
 
 def prepare_worksheet(ws):
@@ -41,35 +41,75 @@ def prepare_worksheet(ws):
 
 
 # -------------------------------
-# Duplicate Handling and Removal of Incorrect cells
+# Duplicate Handling and Removal of Incorrect Cells
 # -------------------------------
 
-def clean_ws(clean_ws, ws, faulty_records):
+def remove_duplicates(clean_ws, ws, faulty_records):
 
-    for row in ws.iter_rows(values_only=True):
+    for row in ws.iter_rows():
 
-        cleaned_row = tuple(
-            cell.strip().replace(',', '').replace('.', '') if isinstance(cell, str) else cell
+        cleaned_row = [
+            #remove trailing or leading white space
+            cell.value.strip()
+            if isinstance(cell.value, str) else cell.value
             for cell in row
-        )
+        ]
 
         valid_row = True
 
         for cell in row:
 
             # Check for empty cells
-            if cell is None:
-                invalidation(cell, ws, faulty_records)
+            if cell.value is None:
                 valid_row = False
 
             # Check for TBD and Unknown
-            elif isinstance(cell, str) and FAULTY_EXPRESS.search(cell):
-                invalidation(cell, ws, faulty_records)
+            elif isinstance(cell.value, str) and FAULTY_EXPRESS.search(cell.value):
                 valid_row = False
 
+            # Integer validation: course_number
+            elif cell.column == 2 or cell.column == 4:
+                try:
+                    #check if u can convert the cell into an int in those columns
+                    cleaned_row[cell.column - 1] = int(
+                        cleaned_row[cell.column - 1]
+                    )
+                except (ValueError, TypeError):
+                    valid_row = False
+
+            # Date validation: date_of_birth
+            elif cell.column == 9:
+
+                for date_string in DATE_TEMP:
+                    try:
+                        date = datetime.strptime(str(cell.value), date_string)
+                        cleaned_row[cell.column - 1] = date.strftime("%Y-%m-%d")
+                        break
+
+                    except ValueError:
+                        continue
+
+                else:
+                    valid_row = False
+                        
+
+
+
+        # Check for duplicate CRNs (column A)
         if valid_row:
-            if not any(cleaned_row[1] == clean_row[1] for clean_row in clean_ws.iter_rows(values_only=True)):
-                clean_ws.append(cleaned_row)
+            if any(
+                #check crn of cleaned row and search through each clean row crn of new file
+                cleaned_row[0] == clean_row[0]
+                for clean_row in clean_ws.iter_rows(values_only=True)
+            ):
+                valid_row = False
+
+        # Append valid rows or store faulty rows
+        if valid_row:
+            clean_ws.append(cleaned_row)
+
+        else:
+            invalidation(row[0], ws, faulty_records)
 
     return clean_ws
 
@@ -78,67 +118,18 @@ def clean_ws(clean_ws, ws, faulty_records):
 # Capitalization
 # -------------------------------
 
-def standardize_capitalization(ws):
+def standardize_capitalization(clean_ws):
 
-    for cell in ws["C"]:
+    for cell in clean_ws["B"]:
         if isinstance(cell.value, str):
             cell.value = cell.value.upper()
 
-    for cell in ws["F"]:
+    for cell in clean_ws["G"] and clean_ws["H"]:
         if isinstance(cell.value, str):
             cell.value = cell.value.capitalize()
 
-    return ws
 
-
-# -------------------------------
-# Data Cleaning and Validation
-# -------------------------------
-
-def clean_data_types(ws, faulty_records):
-
-    for row in ws.iter_rows():
-
-        for cell in row:
-
-            # Integer conversion
-            if cell.column in [1, 2, 4]:
-                if isinstance(cell.value, str):
-                    try:
-                        cell.value = int(cell.value)
-                    except ValueError:
-                        invalidation(cell, ws, faulty_records)
-                        continue
-
-            # Remove commas
-            elif isinstance(cell.value, str) and ',' in cell.value:
-                cell.value = cell.value.replace(',', '')
-
-    return faulty_records
-
-
-# -------------------------------
-# Date Validation
-# -------------------------------
-
-def validate_dates(ws, faulty_records):
-
-    for cell in ws["J"]:
-
-        if cell.is_date:
-            
-            continue
-
-        match = re.fullmatch(DATE_TEMP, str(cell.value))
-
-        if match:
-            # Convert date into standardized format
-            pass
-
-        else:
-            invalidation(cell, ws, faulty_records)
-
-    return faulty_records
+    return clean_ws
 
 
 # -------------------------------
@@ -162,24 +153,22 @@ def invalidation(cell_obj, ws, faulty_records):
 
 def process_excel():
 
-    clean_ws, ws = load_excel(PATH)
+    clean_wb, clean_ws, ws = load_excel(PATH)
 
     faulty_records = {}
 
-    prepare_worksheet(ws,clean_ws)
+    prepare_worksheet(ws)
 
-    remove_duplicates(ws)
+    remove_duplicates(clean_ws, ws, faulty_records)
 
-    standardize_capitalization(ws)
-
-    clean_data_types(ws, faulty_records)
-
-    validate_dates(ws, faulty_records)
+    standardize_capitalization(clean_ws)
 
     for row in faulty_records:
         print(row, faulty_records[row])
 
-    return wb
+    clean_wb.save('../Data/Cleaned_Data.xlsx')
+
+    return clean_wb
 
 
 process_excel()
