@@ -11,7 +11,7 @@ PATH = '../Data/Mock-Data-2.xlsx'
 
 FAULTY_EXPRESS = re.compile(r"(?i:TBD|unknown)")
 
-DATE_TEMP = ["%m/%d/%y","%d/%m/%y", "%y-%m-%d"]
+DATE_TEMP = ["%m/%d/%Y","%d/%m/%Y", "%Y-%m-%d"]
 
 
 # -------------------------------
@@ -78,19 +78,24 @@ def remove_duplicates(clean_ws, ws, faulty_records):
                     valid_row = False
 
             # Date validation: date_of_birth
-            elif cell.column == 9:
+            elif cell.column == 10:
+                
+                #cell is not date object check for following format
+                if not cell.is_date:
+                    print(cell.value)
+                    for date_string in DATE_TEMP:
+                        try:
+                            date = datetime.strptime(str(cell.value), date_string)
+                            cleaned_row[cell.column - 1] = date.strftime("%Y-%m-%d")
+                            
+                            break
+                        except ValueError:
+                            continue
+                       
+                    else:  
+                        print(cell.value) 
+                        valid_row = False
 
-                for date_string in DATE_TEMP:
-                    try:
-                        date = datetime.strptime(str(cell.value), date_string)
-                        cleaned_row[cell.column - 1] = date.strftime("%Y-%m-%d")
-                        break
-
-                    except ValueError:
-                        continue
-
-                else:
-                    valid_row = False
                         
 
 
@@ -163,6 +168,7 @@ def process_excel():
 
     standardize_capitalization(clean_ws)
 
+    
     for row in faulty_records:
         print(row, faulty_records[row])
 
