@@ -1,7 +1,7 @@
+
 from openpyxl import load_workbook
 from ordered_set import OrderedSet
 import re
-
 
 # -------------------------------
 # Configuration
@@ -14,8 +14,6 @@ FAULTY_EXPRESS = re.compile(r"(?i:TBD|unknown)")
 DATE_TEMP = re.compile(
     r"(?P<Month>...)"  # Your date expression
 )
-
-
 
 
 # -------------------------------
@@ -47,11 +45,13 @@ def prepare_worksheet(ws):
 def remove_duplicates(ws):
 
     unique_rows = OrderedSet()
-
+    replaced = [',','.']
+    
     for row in ws.iter_rows(values_only=True):
 
         cleaned_row = tuple(
-            cell.strip() if isinstance(cell, str) else cell
+            #can chain methods
+            cell.strip().replace(replaced, '') if isinstance(cell, str) else cell
             for cell in row
         )
 
@@ -94,11 +94,12 @@ def clean_data_types(ws, faulty_records):
 
             # Check for empty cells
             if cell.value is None:
-                faulty_records(cell, ws, faulty_records)
+                invalidation(cell, ws, faulty_records)
                 continue
-            #check for TBD and Unknown 
+
+            # Check for TBD and Unknown
             if isinstance(cell.value, str) and FAULTY_EXPRESS.search(cell.value):
-                faulty_records(cell, ws, faulty_records)
+                invalidation(cell, ws, faulty_records)
                 continue
 
             # Integer conversion
@@ -107,7 +108,8 @@ def clean_data_types(ws, faulty_records):
                     try:
                         cell.value = int(cell.value)
                     except ValueError:
-                        faulty_records(cell, ws, faulty_records)
+                        invalidation(cell, ws, faulty_records)
+                        continue
 
             # Remove commas
             elif isinstance(cell.value, str) and ',' in cell.value:
@@ -124,32 +126,40 @@ def validate_dates(ws, faulty_records):
 
     for cell in ws["J"]:
 
-            if cell.is_date:
-                continue
+        if cell.value is None:
+            invalidation(cell, ws, faulty_records)
+            continue
 
-            match = re.fullmatch(DATE_TEMP, str(cell.value))
+        if cell.is_date:
+            continue
 
-            if match:
-                # Convert date into standardized format
-                pass
+        match = re.fullmatch(DATE_TEMP, str(cell.value))
 
-            else:
-                faulty_records(cell, ws, faulty_records)
+        if match:
+            # Convert date into standardized format
+            pass
+
+        else:
+            invalidation(cell, ws, faulty_records)
 
     return faulty_records
+
 
 # -------------------------------
 # Storing Invalid Records
 # -------------------------------
 
-def faulty_records(cell_obj, ws , faulty_records):
-    
-    #confirm entry does not exist already
+def invalidation(cell_obj, ws, faulty_records):
+
+    # Confirm entry does not exist already
     key = (cell_obj.row, cell_obj.column)
-    
+
     if key not in faulty_records:
-        faulty_records[key] = tuple(cell.value for cell in ws[cell_obj.row])
-    
+        faulty_records[key] = tuple(
+            cell.value for cell in ws[cell_obj.row]
+        )
+
+
 # -------------------------------
 # Main Processing Function
 # -------------------------------
@@ -159,7 +169,7 @@ def process_excel():
     wb, ws = load_excel(PATH)
 
     faulty_records = {}
-    
+
     prepare_worksheet(ws)
 
     remove_duplicates(ws)
@@ -171,7 +181,7 @@ def process_excel():
     validate_dates(ws, faulty_records)
 
     for row in faulty_records:
-        print(row)
+        print(row, faulty_records[row])
 
     return wb
 
