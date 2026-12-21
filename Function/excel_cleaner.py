@@ -28,7 +28,10 @@ DATE_TEMP = ["%m/%d/%Y","%d/%m/%Y", "%Y-%m-%d"]
 # -------------------------------
 
 def load_excel(path):
-    old_wb = load_workbook(path, data_only=True)
+    try:
+        old_wb = load_workbook(path, data_only=True)
+    except FileNotFoundError as e:
+        return "File cannot be found or read from",e
     old_ws = old_wb['Course_Sections_Raw']
 
     clean_wb = Workbook()
@@ -178,7 +181,7 @@ def standardize_capitalization(clean_ws):
 def invalidation(cell_obj, old_ws, faulty_records):
 
     # Confirm entry does not exist already
-    key = (cell_obj.row, cell_obj.column)
+    key = (cell_obj.row)
 
     if key not in faulty_records:
         faulty_records[key] = tuple(
