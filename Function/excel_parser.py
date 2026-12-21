@@ -1,8 +1,10 @@
 from openpyxl import load_workbook
+import psycopg2
 
 
 #TODO: Convert excel file to Dict and Tuple
 #TODO: Implement Batch Execution to upload values
+
 
 def parser(path):
     """
@@ -16,12 +18,12 @@ def parser(path):
 
     clean_ws = clean_wb.active
     #remapped tuple rows into dict
-    dict_list = [dict(zip(clean_ws[1], data_row)) for data_row in clean_ws.iter_rows(value_only=True)]
-    
+    dict_list = [dict(zip((cell.value for cell in clean_ws[1]), data_row)) for data_row in clean_ws.iter_rows(min_row=2,values_only=True)]
     return dict_list
     
 def load(dict_list):
     #TODO: Set up upsert statement and successful batch execution
+    #TODO: Handle rollbacks and commits
     pass
         
 def main():
