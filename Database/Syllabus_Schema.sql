@@ -18,10 +18,6 @@ CREATE TABLE IF NOT EXISTS Course (
     season VARCHAR(250) DEFAULT NULL
 );
 
-CREATE TABLE IF NOT EXISTS Section (
-    pk_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    course_sections INTEGER UNIQUE NOT NULL 
-);
 
 CREATE TABLE IF NOT EXISTS Faculty ( 
     pk_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

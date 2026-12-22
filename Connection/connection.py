@@ -33,6 +33,6 @@ class Connect:
                 
         return connection
     
-    def close_connection(self):
+    def close_connection(self):  
         pass
                 

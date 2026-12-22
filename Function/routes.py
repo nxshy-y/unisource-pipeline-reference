@@ -7,7 +7,7 @@ db = Connect()
 conn = db.get_connection()
 curr = conn.cursor()
 
-conn.close()
+
 app = Flask("Unisource-Pipeline")
 
 @app.route("/")
@@ -28,7 +28,7 @@ def delete_syllabus(id):
     
     return {"message":"Delete Syallbus {id}"}, 200 
 
-    
+conn.close()
     
     
 
