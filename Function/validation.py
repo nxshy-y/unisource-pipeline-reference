@@ -1,9 +1,13 @@
 import re 
-from google.oauth2 import service_account
-from google.oauth2.credentials import Credentials 
-from googleapiclient.discovery import build
 import os 
-from dotenv import load_dotenv
+from datetime import datetime
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaIoBaseUpload
+from io import BytesIO
 
 class Syllabus: 
     
@@ -12,10 +16,24 @@ class Syllabus:
     
     def drive_connection(self): 
         SCOPES = ["https://www.googleapis.com/auth/drive"]
-        KEY_PATH = "./service-account.json"
-        #service account is accessing the files
-        creds = service_account.Credentials.from_service_account_file(KEY_PATH, scopes=SCOPES)
-        DRIVE = build("drive", "v3", credentials=creds)
+        
+        #creating credentials to acess and interact with drive
+        creds = None
+        if os.path.exists("token.json"):
+            creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+        DRIVE = build("drive", "v3", credentials=creds) 
+        if not creds or not creds.valid:
+            if creds and creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+            else:
+                flow = InstalledAppFlow.from_client_secrets_file(
+                    "credentials.json", SCOPES
+                )
+                creds = flow.run_local_server(port=0)
+            # Save the credentials for the next run
+        with open("token.json", "w") as token:
+            token.write(creds.to_json())
+
         
         #returns the unisource folder 
         UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER_ID")
@@ -23,24 +41,24 @@ class Syllabus:
             DRIVE.files()
             .list(
                 q=f"'{UPLOAD_FOLDER}' in parents and trashed = false",
-                fields="files(name,createdTime,modifiedTime)"
+                fields="files(name,createdTime,modifiedTime,webViewLink)"
             )
             .execute()
             .get('files', [])
         )
         
-        return files 
+        return files, DRIVE 
     
-    def validation(self,files,curr): 
+    def validation(self,files,service,curr): 
         
 
-        # 1. Compile filename regex
+        
         filename_pattern = re.compile(
             r"\A"
             r"(?P<Dept>[A-Za-z]{3,5})[-_]?"
             r"(?P<Course>\d{3,5})[-_]"
-            r"(?P<term>FA|SPR|SU|WIN)"
-            r"(?P<year>\d{2})[-_]"
+            r"(?P<Term>FA|SPR|SU|WIN)"
+            r"(?P<Year>\d{2})[-_]"
             r"(?P<First_name>[A-Za-z]+)"
             r"([-_](?P<Last_name>[A-Za-z]+))?"
             r"\.(?P<text>pdf)"
@@ -50,12 +68,12 @@ class Syllabus:
         faulty_records = []
         success_records = []
 
-        # 2. Process each file
+        
         for file in files:
 
             file_name = file["name"]
 
-            # 3. Validate filename
+            
             match = filename_pattern.fullmatch(file_name)
 
             if match is None:
@@ -64,11 +82,12 @@ class Syllabus:
                 )
                 continue
 
-            # 4. Extract filename information
+            
             Dept = match.group("Dept")
+            year = match.group("Year")
             Course = match.group("Course")
 
-            # 5. Validate course against database
+            
             curr.execute(
                 """
                 SELECT 1
@@ -91,31 +110,75 @@ class Syllabus:
                         syllabus_title,
                         syllabus_link,
                         syllabus_year,
-                        created_at
+                        created_at,
+                        updated_at
                     )
                     VALUES (%s, %s, %s, %s)
                     ON CONFLICT (syllabus_title)
                     DO UPDATE SET
                         syllabus_link = EXCLUDED.syllabus_link,
                         syllabus_year = EXCLUDED.syllabus_year,
-                        created_at = EXCLUDED.created_at
+                        created_at = EXCLUDED.created_at,
+                        updated_at = EXCLUDED.updated_at
                     """,
-                    (file_name, syllabus_link, syllabus_year, created_at)
+                    (file_name, file["webViewLink"], year, file["createdTime"], file["modifiedTime"])
                 )
                 success_records.append(file_name)
 
-        # 6. Insert or update syllabus
-        # Your INSERT / ON CONFLICT logic goes here
-
-        return faulty_records,success_records
+        
+        return self.report(faulty_records,success_records,service)
 
         
+
+    def report(self, failed_records, success_records, service):
+
+        # 1. Build report content
+        report_content = [
+            f"UniSource Syllabus Validation Report",
+            f"Generated: {datetime.now()}",
+            f"\nSuccessful Records: {len(success_records)}",
+            f"Failed Records: {len(failed_records)}",
+            "\n--- SUCCESSFUL FILES ---"
+        ]
+
+        for record in success_records:
+            report_content.append(record)
+
+        report_content.append("\n--- FAILED FILES ---")
+
+        for filename, message in failed_records:
+            report_content.append(f"{filename}: {message}")
+
+        content = "\n".join(report_content)
+
+        # 2. Prepare file for upload
+        media = MediaIoBaseUpload(
+            BytesIO(content.encode("utf-8")),
+            mimetype="text/plain",
+            resumable=True
+        )
+
+        file_metadata = {
+            "name": f"validation_report_{datetime.now():%Y%m%d_%H%M%S}.txt",
+            "mimeType": "text/plain",
+            "parents": [os.getenv("UPLOAD_FOLDER_ID")]
+        }
+
+        # 3. Upload report to Google Drive
+        result = (
+            service.files()
+            .create(
+                body=file_metadata,
+                media_body=media,
+                fields="id, name, webViewLink"
+            )
+            .execute()
+        )
+
+        return result
+
+
         
-    def report(failed_records,success_records):
-        #list for success for files that pass
-        #List files that fail
-        #Move them into designated folder
-        pass
         
         
         

@@ -1,6 +1,6 @@
 # Environment variables and credentials
 .env
-service-account.json
+token.json
 
 __init__
 
@@ -21,3 +21,4 @@ __pycache__/
 
 # Development tools
 .out-of-code-insights/
+
