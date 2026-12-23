@@ -1,7 +1,7 @@
 from openpyxl import load_workbook
 from psycopg2.extras import execute_values
 from psycopg2.errors import (QueryCanceled)
-from Connection.connection import Connect as c
+
 
 
 #TODO: Convert excel file to Dict and Tuple
@@ -20,6 +20,7 @@ def parser(path):
     clean_ws = clean_wb.active
     #remapped tuple rows into dict
     dict_list = [dict(zip((cell.value for cell in clean_ws[1]), data_row)) for data_row in clean_ws.iter_rows(min_row=2,values_only=True)]
+
     return dict_list
     
 def load(response, curr):
@@ -34,7 +35,7 @@ def load(response, curr):
         date_of_birth
     )
     VALUES %s
-    ON CONFLICT (faculty_key)
+    ON CONFLICT (faculty_number)
     DO UPDATE SET
         faculty_first_name = EXCLUDED.faculty_first_name,
         faculty_last_name = EXCLUDED.faculty_last_name,
@@ -54,7 +55,6 @@ def load(response, curr):
     ON CONFLICT (course_registration_number)
     DO UPDATE SET
         course_name = EXCLUDED.course_name,
-        course_number = EXCLUDED.course_number,
         course_sections = EXCLUDED.course_sections,
         season = EXCLUDED.season
     """
@@ -62,18 +62,18 @@ def load(response, curr):
 
     faculty_keys = (
         "faculty_number",
-        "faculty_first_name",
-        "faculty_last_name",
+        "Faculty_First_Name",
+        "Faculty_Last_Name",
         "date_of_birth"
     )
 
     course_keys = (
         "course_registration_number",
-        "course_name",
+        "Course_Name",
         "course_subject_code",
         "course_number",
         "course_sections",
-        "season"
+        "SEASON"
     )
 
     values_faculty = [
@@ -103,19 +103,3 @@ def load(response, curr):
         curr.execute("RELEASE SAVEPOINT course_savepoint")
     
         
-def main():
-    
-
-    conn = c.get_connection()
-    curr = conn.cursor()
-
-    
-    
-    FILE_PATH="../Data/Cleaned_Data.xlsx"
-    load(parser(FILE_PATH), curr)
-    
-    conn.commit()
-    curr.close()
-    conn.close()
-
-main()

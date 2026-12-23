@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS Course (
     course_name VARCHAR(250) NOT NULL, 
     course_subject_code VARCHAR(5) NOT NULL, 
     course_number INTEGER NOT NULL UNIQUE CHECK (course_number > 0),
-    course_sections INTEGER REFERENCES Section(course_sections),
+    course_sections INTEGER NOT NULL,
     season VARCHAR(250) DEFAULT NULL
 );
 

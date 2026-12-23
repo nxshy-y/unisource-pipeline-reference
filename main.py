@@ -1,17 +1,20 @@
-from Function.validation import Syllabus
-
-
-
+from Function.excel_parser import parser, load
+from Connection.connection import Connect as c
 
 def main():
     
-    #connect to the database
-    pass
-        
+    connection = c()
+    conn = connection.get_connection()
+    curr = conn.cursor()
+
     
-    #connection to the drive 
-    # ptr = Syllabus() 
-    # unisource_drive = ptr.drive_connection()
+    
+    FILE_PATH="Data/Cleaned_Data.xlsx"
+    load(parser(FILE_PATH), curr)
+    
+    conn.commit()
+    curr.close()
+    conn.close()
  
     
     

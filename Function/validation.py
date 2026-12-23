@@ -24,12 +24,21 @@ class Syllabus:
         
         return files 
     
-    def regex_check(self,files): 
+    def validatiob(self,files): 
         
         #regex expression
         filename_pattern = re.compile ( r"\A(?P<dept>[A-Za-z]{3,5})[-_]?(?P<Course>\d{3,5})[-_](?P<term>FA|SPR|SU|WIN)(?P<year>\d{2})[-_](?P<First_name>[A-Za-z]+)([-_](?P<Last_name>[a-zA-Z]+))?\.(?P<text>pdf)\Z" ) 
         
         #recursively go through each file and compare 
+        #TODO: Check which tage was messed up in
+        #TODO: Check to see if course and section exist
+        #TODO: Load into database table syllabi 
+        
+    def report(failed_files):
+        #list for success for files that pass
+        #List files that fail
+        #Move them into designated folder
+        pass
         
         
         
