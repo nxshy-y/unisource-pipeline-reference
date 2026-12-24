@@ -50,6 +50,43 @@ class Syllabus:
         
         return files, DRIVE 
     
+    def move_files(file,service,match):
+        
+        dict_term = {
+            "FA": "FALL",
+            "SPR": "SPRING",
+            "SU": "SUMMER",
+            "WIN": "WINTER"
+        }
+        
+        file_id = file["id"]
+        
+         #remove parentid
+        previous_file = service.files().get(fileId=file["id"], fields="parents").execute()
+        previous_parents = ",".join(file.get("parents",[]))
+                
+        #formulate the wanted title
+        if term := dict_term[dict_term] is not None:
+            title = term + match.group("year")
+            
+        #search for folder with name and return its id
+        new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="file(id,name)").execute().get("files",[])
+        new_parent_id = new_parent[0]["id"]
+        #update the id
+        file = service.files().update(
+            fileId = file["id"],
+            addParents=new_parent_id,
+            removeParents=previous_parents,
+            fields="id,parents"
+            ).execute()
+        
+        
+        #confirm it the parent folder has changed
+        folder_name = service.files().get(fileId = file["id"], fields="parent").execute()
+        
+        #move file into folder with id
+        pass 
+    
     def validation(self,files,service,curr): 
         
 
@@ -66,14 +103,7 @@ class Syllabus:
             r"\Z"
         )
         
-<<<<<<< HEAD
         
-=======
-        foldername_pattern = re.compile(
-
-        )
-
->>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
         faulty_records = []
         success_records = []
 
@@ -96,11 +126,6 @@ class Syllabus:
             year = match.group("Year")
             Course = match.group("Course")
             Semester = match.group("Term")
-<<<<<<< HEAD
-=======
-            Year = match.group("Year")
-
->>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
             
             curr.execute(
                 """
@@ -138,54 +163,13 @@ class Syllabus:
                     (file_name, file["webViewLink"], year, file["createdTime"], file["modifiedTime"])
                 )
                 
-<<<<<<< HEAD
                 
                 #search for folder with the term
-                
-=======
-                #remove parentid
-                file = service.files().get(fileId=file["id"], fields="parents").execute()
-                previous_parents = ",".join(file.get("parents"))
-                
-                # retrieve folder with smester and year name
-                success_records.append(file_name)
-
->>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
+                move_files(file,service,match)
         
         return self.report(faulty_records,success_records,service)
 
-    def move_files(file,service,match):
-        
-        foldername_pattern = ["FALL","SPRING","SUMMER","WINTER"] 
-        
-         #remove parentid
-        file = service.files().get(fileId=file["id"], fields="parents").execute()
-        previous_parents = ",".join(file.get("parents"))
-        
-        # retrieve folder with smester and year name
-        dict_term = dict(zip(match.group("Term").split("|"),foldername_pattern))
-        
-        #formulate the wanted title
-        if term := dict_term[dict_term] is not None:
-            title = term + match.group("year")
-            
-        #search for folder with name and return its id
-        new_parent_id = (service.files().get().list(q="fullText contains '"{title}"'" fields="id").execute())
-        #update the id
-        file = (service.files().update(
-            fileId = file["id"],
-            addParents=new_parent_id
-            removeParents=previous_parents,
-            fields="id,parents"
-            )
-            .execute()
-        )
-        
-        #confirm it matches
-        folder_name = (service.files().get(fileId = file["id"], fields="parent")
-        
-        #move file into folder with id
-        pass 
+
 
     def report(self, failed_records, success_records, service):
 
