@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS Syllabus (
     pk_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    syllabus_title VARCHAR(250) NOT NULL,
+    syllabus_title VARCHAR(250) NOT NULL UNIQUE,
     syllabus_link TEXT UNIQUE,
     syllabus_year INTEGER NOT NULL CHECK (syllabus_year > 0),
     created_at TIMESTAMPTZ DEFAULT NOW(),

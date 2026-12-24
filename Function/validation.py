@@ -55,15 +55,15 @@ class Syllabus:
 
         
         filename_pattern = re.compile(
-            r"\A"
-            r"(?P<Dept>[A-Za-z]{3,5})[-_]?"
+            # r"\A"
+            r"(?P<Dept>[A-Za-z]{2,5})[-_]"
             r"(?P<Course>\d{3,5})[-_]"
             r"(?P<Term>FA|SPR|SU|WIN)"
             r"(?P<Year>\d{2})[-_]"
             r"(?P<First_name>[A-Za-z]+)"
             r"([-_](?P<Last_name>[A-Za-z]+))?"
             r"\.(?P<text>pdf)"
-            r"\Z"
+            # r"\Z"
         )
         
         
@@ -129,9 +129,9 @@ class Syllabus:
                 
                 #search for folder with the term
 
-                self.move_files(file,service,match)
+                if self.move_files(file,service,match) == 200:
                 
-                success_records.append((file_name,"File has been succesfully Uploaded"))
+                    success_records.append(file_name)
         
         return self.report(faulty_records,success_records,service)
 
@@ -155,16 +155,19 @@ class Syllabus:
         title = term + " " + match.group("Year")
             
         #search for folder with name and return its id
-        new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="file(id,name)").execute().get("files",[])
-        if new_parent is None:
+        new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="files(id,name)").execute().get("files",[])
+        print(new_parent)
+        if not new_parent :
             #create folder if it does not exist 
             file_metadata = {
                 "name" : f"{title}",
+                "parents" : "1r4O8gvlCVcbYfnH5-fOdJ3uJq0RaNQAx",
                 "mimeType": "application/vnd.google-apps.folder",
+                "trashed" : "false"
             }
             
-            folder = service.files().create(body=file_metadata, fields="id").execute()
-            new_parent_id = folder.get("id")
+            created_folder = service.files().create(body=file_metadata, fields="id,name").execute()
+            new_parent_id = created_folder["id"]
         else:
             new_parent_id = new_parent[0]["id"]
             #update the id
