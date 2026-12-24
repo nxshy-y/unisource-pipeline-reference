@@ -49,44 +49,7 @@ class Syllabus:
         )
         
         return files, DRIVE 
-    
-    def move_files(file,service,match):
         
-        dict_term = {
-            "FA": "FALL",
-            "SPR": "SPRING",
-            "SU": "SUMMER",
-            "WIN": "WINTER"
-        }
-        
-        file_id = file["id"]
-        
-         #remove parentid
-        previous_file = service.files().get(fileId=file["id"], fields="parents").execute()
-        previous_parents = ",".join(file.get("parents",[]))
-                
-        #formulate the wanted title
-        if term := dict_term[dict_term] is not None:
-            title = term + match.group("year")
-            
-        #search for folder with name and return its id
-        new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="file(id,name)").execute().get("files",[])
-        new_parent_id = new_parent[0]["id"]
-        #update the id
-        file = service.files().update(
-            fileId = file["id"],
-            addParents=new_parent_id,
-            removeParents=previous_parents,
-            fields="id,parents"
-            ).execute()
-        
-        
-        #confirm it the parent folder has changed
-        folder_name = service.files().get(fileId = file["id"], fields="parent").execute()
-        
-        #move file into folder with id
-        pass 
-    
     def validation(self,files,service,curr): 
         
 
@@ -165,10 +128,56 @@ class Syllabus:
                 
                 
                 #search for folder with the term
+
                 move_files(file,service,match)
+                
+                success_records.append(file_name,"File has been succesfully Uploaded")
         
         return self.report(faulty_records,success_records,service)
 
+    def move_files(file,service,match):
+        
+        dict_term = {
+            "FA": "FALL",
+            "SPR": "SPRING",
+            "SU": "SUMMER",
+            "WIN": "WINTER"
+        }
+        
+        file_id = file["id"]
+        
+         #remove parentid
+        previous_file = service.files().get(fileId=file_id, fields="parents").execute()
+        previous_parents = ",".join(previous_file.get("parents",[]))
+                
+        #formulate the wanted title
+        if term := dict_term[dict_term] is not None:
+            title = term + " " + match.group("year")
+            
+        #search for folder with name and return its id
+        new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="file(id,name)").execute().get("files",[])
+        if new_parent is None:
+            #create folder if it does not exist 
+            file_metadata = {
+                "name" : f"{title}",
+                "mimeType": "application/vnd.google-apps.folder",
+            }
+            
+            folder = service.files().create(body=file_metadata, fields="id").execute()
+            new_parent_id = folder.get("id")
+        else:
+            new_parent_id = new_parent[0]["id"]
+            #update the id
+        
+        file = service.files().update(
+            fileId = file_id,
+            addParents=new_parent_id,
+            removeParents=previous_parents,
+            fields="id,parents"
+            ).execute()
+                
+        #move file into folder with id
+        return 200 
 
 
     def report(self, failed_records, success_records, service):
