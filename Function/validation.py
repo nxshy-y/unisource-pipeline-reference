@@ -115,7 +115,7 @@ class Syllabus:
                         created_at,
                         updated_at
                     )
-                    VALUES (%s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s,%s)
                     ON CONFLICT (syllabus_title)
                     DO UPDATE SET
                         syllabus_link = EXCLUDED.syllabus_link,
@@ -129,13 +129,13 @@ class Syllabus:
                 
                 #search for folder with the term
 
-                move_files(file,service,match)
+                self.move_files(file,service,match)
                 
-                success_records.append(file_name,"File has been succesfully Uploaded")
+                success_records.append((file_name,"File has been succesfully Uploaded"))
         
         return self.report(faulty_records,success_records,service)
 
-    def move_files(file,service,match):
+    def move_files(self,file,service,match):
         
         dict_term = {
             "FA": "FALL",
@@ -151,8 +151,8 @@ class Syllabus:
         previous_parents = ",".join(previous_file.get("parents",[]))
                 
         #formulate the wanted title
-        if term := dict_term[dict_term] is not None:
-            title = term + " " + match.group("year")
+        term = dict_term[match.group("Term")]
+        title = term + " " + match.group("Year")
             
         #search for folder with name and return its id
         new_parent = service.files().list(q=f"name='{title}' and mimeType = 'application/vnd.google.apps.folder' and trashed = false", fields="file(id,name)").execute().get("files",[])
