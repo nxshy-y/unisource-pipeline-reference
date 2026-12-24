@@ -66,7 +66,14 @@ class Syllabus:
             r"\Z"
         )
         
+<<<<<<< HEAD
         
+=======
+        foldername_pattern = re.compile(
+
+        )
+
+>>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
         faulty_records = []
         success_records = []
 
@@ -89,6 +96,11 @@ class Syllabus:
             year = match.group("Year")
             Course = match.group("Course")
             Semester = match.group("Term")
+<<<<<<< HEAD
+=======
+            Year = match.group("Year")
+
+>>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
             
             curr.execute(
                 """
@@ -126,9 +138,19 @@ class Syllabus:
                     (file_name, file["webViewLink"], year, file["createdTime"], file["modifiedTime"])
                 )
                 
+<<<<<<< HEAD
                 
                 #search for folder with the term
                 
+=======
+                #remove parentid
+                file = service.files().get(fileId=file["id"], fields="parents").execute()
+                previous_parents = ",".join(file.get("parents"))
+                
+                # retrieve folder with smester and year name
+                success_records.append(file_name)
+
+>>>>>>> a2169b0a177ac98deec8b5e93a6c828a527bced8
         
         return self.report(faulty_records,success_records,service)
 
