@@ -19,9 +19,10 @@ class Syllabus:
         
         #creating credentials to acess and interact with drive
         creds = None
+        DRIVE = None
         if os.path.exists("token.json"):
             creds = Credentials.from_authorized_user_file("token.json", SCOPES)
-        DRIVE = build("drive", "v3", credentials=creds) 
+            DRIVE = build("drive", "v3", credentials=creds) 
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
                 creds.refresh(Request())
@@ -41,7 +42,7 @@ class Syllabus:
             DRIVE.files()
             .list(
                 q=f"'{UPLOAD_FOLDER}' in parents and trashed = false",
-                fields="files(name,createdTime,modifiedTime,webViewLink)"
+                fields="files(id,name,createdTime,modifiedTime,webViewLink)"
             )
             .execute()
             .get('files', [])
@@ -64,7 +65,8 @@ class Syllabus:
             r"\.(?P<text>pdf)"
             r"\Z"
         )
-
+        
+        
         faulty_records = []
         success_records = []
 
@@ -86,7 +88,7 @@ class Syllabus:
             Dept = match.group("Dept")
             year = match.group("Year")
             Course = match.group("Course")
-
+            Semester = match.group("Term")
             
             curr.execute(
                 """
@@ -123,12 +125,45 @@ class Syllabus:
                     """,
                     (file_name, file["webViewLink"], year, file["createdTime"], file["modifiedTime"])
                 )
-                success_records.append(file_name)
-
+                
+                
+                #search for folder with the term
+                
         
         return self.report(faulty_records,success_records,service)
 
+    def move_files(file,service,match):
         
+        foldername_pattern = ["FALL","SPRING","SUMMER","WINTER"] 
+        
+         #remove parentid
+        file = service.files().get(fileId=file["id"], fields="parents").execute()
+        previous_parents = ",".join(file.get("parents"))
+        
+        # retrieve folder with smester and year name
+        dict_term = dict(zip(match.group("Term").split("|"),foldername_pattern))
+        
+        #formulate the wanted title
+        if term := dict_term[dict_term] is not None:
+            title = term + match.group("year")
+            
+        #search for folder with name and return its id
+        new_parent_id = (service.files().get().list(q="fullText contains '"{title}"'" fields="id").execute())
+        #update the id
+        file = (service.files().update(
+            fileId = file["id"],
+            addParents=new_parent_id
+            removeParents=previous_parents,
+            fields="id,parents"
+            )
+            .execute()
+        )
+        
+        #confirm it matches
+        folder_name = (service.files().get(fileId = file["id"], fields="parent")
+        
+        #move file into folder with id
+        pass 
 
     def report(self, failed_records, success_records, service):
 

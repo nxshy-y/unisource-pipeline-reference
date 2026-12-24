@@ -1,5 +1,6 @@
 # Environment variables and credentials
 .env
+credentials.json
 token.json
 
 __init__
@@ -13,6 +14,7 @@ venv/
 
 # Python cache files
 __pycache__/
+Function/__pycache__/validation.cpython-312.pyc
 *.pyc
 
 # Jupyter / IPython
