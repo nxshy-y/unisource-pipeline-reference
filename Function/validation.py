@@ -19,9 +19,10 @@ class Syllabus:
         
         #creating credentials to acess and interact with drive
         creds = None
+        DRIVE = None
         if os.path.exists("token.json"):
             creds = Credentials.from_authorized_user_file("token.json", SCOPES)
-        DRIVE = build("drive", "v3", credentials=creds) 
+            DRIVE = build("drive", "v3", credentials=creds) 
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
                 creds.refresh(Request())
@@ -41,7 +42,7 @@ class Syllabus:
             DRIVE.files()
             .list(
                 q=f"'{UPLOAD_FOLDER}' in parents and trashed = false",
-                fields="files(name,createdTime,modifiedTime,webViewLink)"
+                fields="files(id,name,createdTime,modifiedTime,webViewLink)"
             )
             .execute()
             .get('files', [])
@@ -63,6 +64,10 @@ class Syllabus:
             r"([-_](?P<Last_name>[A-Za-z]+))?"
             r"\.(?P<text>pdf)"
             r"\Z"
+        )
+        
+        foldername_pattern = re.compile(
+
         )
 
         faulty_records = []
@@ -86,6 +91,8 @@ class Syllabus:
             Dept = match.group("Dept")
             year = match.group("Year")
             Course = match.group("Course")
+            Semester = match.group("Term")
+            Year = match.group("Year")
 
             
             curr.execute(
@@ -123,6 +130,12 @@ class Syllabus:
                     """,
                     (file_name, file["webViewLink"], year, file["createdTime"], file["modifiedTime"])
                 )
+                
+                #remove parentid
+                file = service.files().get(fileId=file["id"], fields="parents").execute()
+                previous_parents = ",".join(file.get("parents"))
+                
+                # retrieve folder with smester and year name
                 success_records.append(file_name)
 
         

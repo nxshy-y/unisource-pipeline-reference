@@ -1,5 +1,6 @@
 # Environment variables and credentials
 .env
+credentials.json
 token.json
 
 __init__
