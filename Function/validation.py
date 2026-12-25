@@ -161,7 +161,7 @@ class Syllabus:
             #create folder if it does not exist 
             file_metadata = {
                 "name" : f"{title}",
-                "parents" : "1r4O8gvlCVcbYfnH5-fOdJ3uJq0RaNQAx",
+                "parent" : "1r4O8gvlCVcbYfnH5-fOdJ3uJq0RaNQAx",
                 "mimeType": "application/vnd.google-apps.folder",
                 "trashed" : "false"
             }
